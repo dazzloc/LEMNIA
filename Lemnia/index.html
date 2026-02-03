@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEMNIA</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0e27;
+            --bg-page: #1a1d35;
+            --text-primary: #e8e6e3;
+            --text-secondary: #b8b5b0;
+            --accent-white: #ffffff;
+        }
+
+        body {
+            font-family: 'Crimson Text', serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        /* Floating title */
+        #top-title {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.35em;
+            color: #ffffff;
+            text-shadow:
+                0 0 6px rgba(255,255,255,0.7),
+                0 0 16px rgba(255,255,255,0.35);
+            z-index: 1002;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        #book-container.visible + #top-title,
+        #top-title.visible {
+            opacity: 1;
+        }
+
+        /* Starfield */
+        #starfield {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 6px rgba(255,255,255,0.9);
+            animation: twinkle 3s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%,100% { opacity: .3; }
+            50% { opacity: 1; }
+        }
+
+        /* Progress bar */
+        #progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: linear-gradient(90deg, #ffffff, #8fbaff);
+            z-index: 1001;
+        }
+
+        /* Cover */
+        #cover {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0a0e27, #1a1d35);
+            z-index: 1000;
+            cursor: pointer;
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        #cover.hidden {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+
+        #cover h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 5rem;
+            letter-spacing: .15em;
+            color: #ffffff;
+            text-shadow:
+                0 0 18px rgba(255,255,255,.9),
+                0 0 40px rgba(255,255,255,.4);
+            margin-bottom: 1rem;
+        }
+
+        #cover .subtitle {
+            font-style: italic;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+        }
+
+        #cover .start-btn {
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            border: none;
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            cursor: pointer;
+            background: #ffffff;
+            color: #0a0e27;
+            box-shadow: 0 10px 30px rgba(255,255,255,.3);
+        }
+
+        /* Book */
+        #book-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 6rem 2rem 4rem;
+            opacity: 0;
+            transition: opacity 1s ease;
+            z-index: 10;
+        }
+
+        #book-container.visible {
+            opacity: 1;
+        }
+
+        .page {
+            background: rgba(10,14,39,.35);
+            backdrop-filter: blur(12px);
+            border-radius: 12px;
+            padding: 4rem 3rem;
+            margin-bottom: 3rem;
+            box-shadow:
+                0 10px 40px rgba(0,0,0,.45),
+                inset 0 0 0 1px rgba(255,255,255,.1);
+            opacity: 0;
+            transform: translateY(40px);
+            transition: .8s ease;
+        }
+
+        .page.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .page h2 {
+            font-family: 'Cinzel', serif;
+            text-align: center;
+            color: #ffffff;
+            margin-bottom: 2rem;
+            letter-spacing: .08em;
+            text-shadow:
+                0 0 8px rgba(255,255,255,.6),
+                0 0 18px rgba(255,255,255,.35);
+        }
+
+        .page p {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            text-align: justify;
+        }
+
+        .emphasis {
+            color: #ffffff;
+            font-weight: 600;
+            text-shadow: 0 0 6px rgba(255,255,255,.5);
+        }
+
+        .quote {
+            font-style: italic;
+            color: #f0f0f0;
+            padding-left: 2rem;
+            border-left: 3px solid rgba(255,255,255,.6);
+            text-shadow: 0 0 4px rgba(255,255,255,.25);
+        }
+
+        .ending {
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        .ending::before {
+            content: '❋';
+            font-size: 2rem;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(255,255,255,.7);
+        }
+
+        .ending::after {
+            content: '— The End —';
+            display: block;
+            margin-top: 1rem;
+            letter-spacing: .3em;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="starfield"></div>
+    <div id="progress"></div>
+    <div id="top-title">LEMNIA</div>
+
+    <div id="cover" onclick="startReading()">
+        <h1>LEMNIA</h1>
+        <p class="subtitle">A Tale of Love and Loss</p>
+        <button class="start-btn">Begin Reading</button>
+    </div>
+
+    <div id="book-container">
+        <div class="page">
+            <h2>Chapter I</h2>
+            <p>Once a lion roar,<br>
+        A man whose name was 'Ailez' is roaming around a garden and suddenly he heard a beautiful lullaby, he chased the sound and found a girl singing lullaby at the shore, it was midnight and she is looking like a fairy from moon. Ailez felt something strange, a feeling of love, his heart made him took a step forward, he moved towards her but till then she was gone. Ailez went sad and started staring at moon.</p>
+
+        <p>The moon, that thief. It had taken her light and left him the husk of it. He stood there until his feet numbed in the wet sand, until the tide crept up to ask what he was mourning. He did not know her name. He did not know if she had a name. But he want's to know about her.</p>
+
+        <p>After a week, Ailez met his Friend Mizuha.<br>
+        They sat in his quarters, two bowls of rice wine cooling between them. Mizuha was not a knight, he was a scribe's son who had learned the sword badly and the archives throughly. He listened to Ailez describe the shore, the lullaby, without smiling. That was why Ailez trusted him. Mizuha never smiled at pain that wasn't his own.</p>
+
+        <p>"Boilando mountain" Mizuha said, when Ailez finished.<br>
+        "My grandmother's stories. The old ones, from before the empire's priests burned her village's shrines." Mizuha turned his cup, not drinking. "He said there's a moon fairy at the peak. Sings lullabies that make travelers forget their destinations. Some climb to find her but None return."</p>
+
+        <p>Ailez's hand Tighten on his sword. "How do I reach her?"<br>
+        "You don't, There's a guardian". He described it as a "Big Chicken Monster".</p>
+
+        <p>Ailez decided to go there And mizuha said "The chicken waits where the air turns thin".</p>
+
+        <p>Ailez climbed for three days, there was too much snow and the air was thin.<br>
+        He saw that Monster and suddenly got hit at the chest, his chest started bleeding a lot but he managed to kill that Monster, then he fell down in the snow covered in his blood.</p>
+
+        <p>When he woke up, he saw a ceiling and heard a crackling sound. He turned his head and saw that moon fairy.<br>
+        "Are you okay?" She asked.</p>
+
+        <p>Her Voice was ordinary. That was the first shock. He had expected Chims, Stars, the music of spheres<br>
+        Instead: A girl, concerned, slightly out of breathe as if she had run to reach him.</p>
+
+        <p>"You're in the slowly stage. I've treated the wound, but you'll be weak for days. Weeks, perhaps." She paused. "Why did you came here? Didn't you knew about that Monster??"</p>
+
+        <p>Ailez stared at her. Threaten? He had never thought of threat. Only arrival. Only knowing.</p>
+
+        <p>She had no name. The mountain called her the vessel. She called herself nothing until Ailez asked her name, she said I don't have name, Ailez said from now onwards you are "Yue".</p>
+
+        <p>"I was made," she said. "Not born."</p>
+
+        <p>The fire crackled. Outside, snow fell upward — some trick of the mountain's wind, or her presence, he had learned not to question.</p>
+
+        <p>"My mother was a woman who wanted a child. The mountain wanted a voice. They made an agreement." She touched her throat. "I am the payment. I sing, and mountain feels better, and the Chicken monster was a guard to protect me from others. No one reaches me."</p>
+
+        <p>He stayed. She did not stop him.</p>
+
+        <p>They spoke little. She was not practiced in conversation — her words came careful, like someone learning a foreign tongue. He told her about Mizuha, about the garden, about the lion roar that had started as mockery and become his name. She told him about the cottage, built by no hands she remembered. About the ice flowers that bloomed for no season. About the songs she knew and could not use — lullabies for children she would never hold, wedding songs for brides she would never be.</p>
+
+        <p>"Do you sleep?" he asked once.<br>
+        "Do you hear me singing when you do?"<br>
+        "No."<br>
+        "Then I sleep."</p>
+
+        <p>At the midnight, He found her on the roof, barefoot in snow that did not melt against her skin. She was not tending flowers. She was simply standing, looking down at the world she had never touched.</p>
+
+        <p>"I used to wish someone would come," she said, not turning. "When I was small. Before I understood what I was. I thought — if someone could just find me, I would be real. Not a voice. Not a function. A person."</p>
+
+        <p>"And now?"</p>
+
+        <p>"Now you are here," she said.</p>
+
+        <p>She came down. Bare feet, no prints. She took his hand — her first touch, deliberate, chosen — and led him inside.</p>
+
+        <p>They did not speak of love. They lived it.</p>
+
+        <p>She taught him the ice flowers, how they bloomed from silence. He taught her to cook with fire, not magic. She burned the rice. They ate it anyway. She laughed — a sound like wind chimes, unpracticed, hers. He memorized it.</p>
+
+        <p>She heard him fall.</p>
+
+        <p>She turned. He was on the floor, one hand to his face, blood between his fingers. Nosebleed. Simple. Except he did not rise. Except his eyes, finding hers, were already distant.</p>
+
+        <p>"Ailez?"</p>
+
+        <p>She caught him. Lowered him. His head in her lap, her hands in his hair, his blood on her dress — the first stain she had ever worn.</p>
+
+        <p>He woke. Looked up at her. Her face, wet, foreign — she was crying, she who had never cried, the mountain had not made her for this.</p>
+
+        <p>"I don't want to lose you," she said. The words came broken, stolen from some language she was only now learning. "Please. I just — I can't —"</p>
+
+        <p>He smiled. Gentle. The same smile she had given him on the roof, returned now, full of knowing.</p>
+
+        <p>"I love you," he said.<br>
+        Simple. Three words. The only ones that mattered.</p>
+
+        <p>He closed his eyes.</p>
+
+        <p>She held him. Felt the last breath leave, the last warmth fade, the body become thing, become weight, become memory.</p>
+
+        <p>She screamed.<br>
+        Not a song. Not a call. A scream — raw, human, hers — tearing her throat, shaking the ice flowers from the roof, echoing down the mountain, down the empty stairs, into the world that had never known her name.</p>
+
+        <p>The mountain did not answer.</p>
+
+        <p>She screamed until her voice broke, until silence returned, until she was alone with what she had become.</p>
+
+        <p>A person.<br>
+        Real.<br>
+        In the worst way.</p>
+        
+        <div class="ending"></div>
+        </div>
+    </div>
+
+<script>
+    const starfield = document.getElementById('starfield');
+    for (let i = 0; i < 100; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        s.style.left = Math.random()*100+'%';
+        s.style.top = Math.random()*100+'%';
+        starfield.appendChild(s);
+    }
+
+    function startReading() {
+        document.getElementById('cover').classList.add('hidden');
+        document.getElementById('book-container').classList.add('visible');
+        document.getElementById('top-title').classList.add('visible');
+    }
+
+    const pages = document.querySelectorAll('.page');
+    const observer = new IntersectionObserver(entries=>{
+        entries.forEach(e=>{
+            if(e.isIntersecting) e.target.classList.add('visible');
+        });
+    },{threshold:.1});
+    pages.forEach(p=>observer.observe(p));
+</script>
+</body>
+</html>
